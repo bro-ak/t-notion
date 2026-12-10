@@ -1,0 +1,6 @@
+{
+  "name": "Akib Task Manager",
+  "description": "A Notion-inspired task and workspace management web application with nested pages, document blocks, List/Kanban/Table task views, and local persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
