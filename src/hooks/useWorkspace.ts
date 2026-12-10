@@ -186,6 +186,8 @@ function buildEmptyCloudState(theme: ThemeMode): WorkspaceState {
 export function useWorkspace() {
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [authRevision, setAuthRevision] = useState(0);
   const [workspaceReady, setWorkspaceReady] = useState(false);
   const [state, setState] = useState<WorkspaceState>(() => buildEmptyCloudState(readInitialTheme()));
 
@@ -220,6 +222,8 @@ export function useWorkspace() {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
+      setEmailVerified(Boolean(firebaseUser?.emailVerified));
+      setAuthRevision((r) => r + 1);
       setAuthReady(true);
       if (!firebaseUser) {
         clearPendingTimers();
@@ -232,7 +236,7 @@ export function useWorkspace() {
 
   // Bootstrap and subscribe to Firestore workspace for verified user
   useEffect(() => {
-    if (!authReady || !user || !user.emailVerified) {
+    if (!authReady || !user || !emailVerified) {
       setWorkspaceReady(false);
       return;
     }
@@ -449,10 +453,12 @@ export function useWorkspace() {
       if (unsubPages) unsubPages();
       if (unsubTasks) unsubTasks();
     };
-  }, [authReady, user, user?.uid, user?.emailVerified, clearPendingTimers]);
+  }, [authReady, user, user?.uid, emailVerified, authRevision, clearPendingTimers]);
 
   const refreshAuthUser = useCallback((updatedUser: User | null) => {
     setUser(updatedUser);
+    setEmailVerified(Boolean(updatedUser?.emailVerified));
+    setAuthRevision((r) => r + 1);
   }, []);
 
   const persistUserPrefs = useCallback((patch: Record<string, unknown>) => {
@@ -1250,6 +1256,7 @@ export function useWorkspace() {
   return {
     authReady,
     user,
+    emailVerified,
     workspaceReady,
     refreshAuthUser,
     state,

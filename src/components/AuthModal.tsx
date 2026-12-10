@@ -1,7 +1,18 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, Lock, Mail, User as UserIcon, X } from 'lucide-react';
 import {
+  AlertCircle,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Lock,
+  Mail,
+  User as UserIcon,
+  X,
+} from 'lucide-react';
+import {
+  FIREBASE_AUTH_PROVIDERS_URL,
   formatFirebaseAuthError,
+  isOperationNotAllowedError,
   resetUserPassword,
   signInWithEmail,
   signInWithGoogle,
@@ -23,12 +34,14 @@ export function AuthModal({ open, initialMode = 'login', onClose }: AuthModalPro
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsEmailProviderSetup, setNeedsEmailProviderSetup] = useState(false);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setMode(initialMode);
       setError(null);
+      setNeedsEmailProviderSetup(false);
       setInfoMessage(null);
     }
   }, [open, initialMode]);
@@ -49,12 +62,14 @@ export function AuthModal({ open, initialMode = 'login', onClose }: AuthModalPro
   const switchMode = (nextMode: AuthModalMode) => {
     setMode(nextMode);
     setError(null);
+    setNeedsEmailProviderSetup(false);
     setInfoMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setNeedsEmailProviderSetup(false);
     setInfoMessage(null);
 
     const trimmedEmail = email.trim();
@@ -81,6 +96,7 @@ export function AuthModal({ open, initialMode = 'login', onClose }: AuthModalPro
         setInfoMessage('Password reset email sent. Check your inbox to choose a new password.');
       }
     } catch (err) {
+      setNeedsEmailProviderSetup(isOperationNotAllowedError(err));
       setError(formatFirebaseAuthError(err));
     } finally {
       setSubmitting(false);
@@ -89,6 +105,7 @@ export function AuthModal({ open, initialMode = 'login', onClose }: AuthModalPro
 
   const handleGoogleSignIn = async () => {
     setError(null);
+    setNeedsEmailProviderSetup(false);
     setInfoMessage(null);
     setSubmitting(true);
     try {
@@ -179,10 +196,33 @@ export function AuthModal({ open, initialMode = 'login', onClose }: AuthModalPro
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
+              className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-300"
             >
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              <span>{error}</span>
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span className="font-medium">{error}</span>
+              </div>
+              {needsEmailProviderSetup && (
+                <div className="mt-2 space-y-1.5 pl-5 text-[11px] leading-relaxed text-red-700 dark:text-red-300/90">
+                  <p>
+                    1. Open{' '}
+                    <a
+                      href={FIREBASE_AUTH_PROVIDERS_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold underline hover:text-red-900 dark:hover:text-red-200"
+                    >
+                      <span>Firebase Sign-in Providers</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                    , click <strong>Email/Password</strong>, toggle <strong>Enable</strong>, and
+                    click <strong>Save</strong>.
+                  </p>
+                  <p>
+                    2. Or click <strong>Continue with Google</strong> below to sign in right away.
+                  </p>
+                </div>
+              )}
             </div>
           )}
 

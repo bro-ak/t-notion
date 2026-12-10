@@ -83,6 +83,18 @@ async function testConnection() {
 
 void testConnection();
 
+export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
+export const FIREBASE_AUTH_PROVIDERS_URL = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`;
+
+export function isOperationNotAllowedError(error: unknown): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    String((error as { code: unknown }).code) === 'auth/operation-not-allowed'
+  );
+}
+
 export async function signUpWithEmail(
   displayName: string,
   email: string,
@@ -91,7 +103,11 @@ export async function signUpWithEmail(
   const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
   const cleanName = displayName.trim() || email.split('@')[0] || 'Workspace User';
   await updateProfile(credential.user, { displayName: cleanName });
-  await sendEmailVerification(credential.user);
+  try {
+    await sendEmailVerification(credential.user);
+  } catch (err) {
+    console.warn('Initial verification email could not be sent automatically:', err);
+  }
   return credential.user;
 }
 
@@ -149,7 +165,7 @@ export function formatFirebaseAuthError(error: unknown): string {
     case 'auth/popup-closed-by-user':
       return 'Sign-in window was closed before completing.';
     case 'auth/operation-not-allowed':
-      return 'Email/Password sign-in is not enabled yet in Firebase Console (Authentication → Sign-in method).';
+      return 'Email/Password sign-in is not enabled yet in your Firebase Console.';
     default:
       return error instanceof Error ? error.message : 'Authentication failed. Please try again.';
   }

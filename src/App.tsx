@@ -43,6 +43,7 @@ export default function App() {
   const {
     authReady,
     user,
+    emailVerified,
     workspaceReady,
     refreshAuthUser,
     state,
@@ -85,7 +86,7 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!user || !user.emailVerified) return;
+      if (!user || !emailVerified) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
@@ -93,7 +94,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [user]);
+  }, [user, emailVerified]);
 
   const activePages = useMemo(
     () => state.pages.filter((p) => !p.isTrashed),
@@ -193,7 +194,7 @@ export default function App() {
     );
   }
 
-  if (!user.emailVerified) {
+  if (!emailVerified) {
     return <VerifyEmailScreen user={user} onUserReloaded={refreshAuthUser} />;
   }
 
