@@ -1,12 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { AuthModal } from './components/AuthModal';
 import { BackupModal } from './components/BackupModal';
 import { DocumentEditor } from './components/DocumentEditor';
+import { LandingHome } from './components/LandingHome';
 import { QuickSearchModal } from './components/QuickSearchModal';
 import { Sidebar } from './components/Sidebar';
 import { TaskDatabase } from './components/TaskDatabase';
 import { TaskDetailModal } from './components/TaskDetailModal';
 import { TopBar } from './components/TopBar';
 import { TrashView } from './components/TrashView';
+import { VerifyEmailScreen } from './components/VerifyEmailScreen';
+import { signOutUser } from './firebase';
 import { useWorkspace } from './hooks/useWorkspace';
 import type { QuickFilter, Task } from './types/workspace';
 import { getPageBreadcrumbs, matchesQuickFilter } from './utils/workspace';
@@ -36,6 +41,10 @@ const FILTER_DESCRIPTIONS: Record<QuickFilter, { title: string; subtitle: string
 
 export default function App() {
   const {
+    authReady,
+    user,
+    workspaceReady,
+    refreshAuthUser,
     state,
     counts,
     toggleTheme,
@@ -67,6 +76,8 @@ export default function App() {
     resetDemoWorkspace,
   } = useWorkspace();
 
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup'>('login');
   const [searchOpen, setSearchOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -74,6 +85,7 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (!user || !user.emailVerified) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen((prev) => !prev);
@@ -81,7 +93,7 @@ export default function App() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [user]);
 
   const activePages = useMemo(
     () => state.pages.filter((p) => !p.isTrashed),
@@ -148,10 +160,63 @@ export default function App() {
     setEditingTaskId(task.id);
   };
 
+  const handleOpenAuth = (mode: 'login' | 'signup') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
+
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white text-stone-700 dark:bg-[#121417] dark:text-stone-300">
+        <div className="flex items-center gap-2.5 text-sm font-medium">
+          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+          <span>Loading Growth Media...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <>
+        <LandingHome
+          theme={state.theme}
+          onToggleTheme={toggleTheme}
+          onOpenAuth={handleOpenAuth}
+        />
+        <AuthModal
+          open={authModalOpen}
+          initialMode={authModalMode}
+          onClose={() => setAuthModalOpen(false)}
+        />
+      </>
+    );
+  }
+
+  if (!user.emailVerified) {
+    return <VerifyEmailScreen user={user} onUserReloaded={refreshAuthUser} />;
+  }
+
+  if (!workspaceReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white text-stone-700 dark:bg-[#121417] dark:text-stone-300">
+        <div className="flex items-center gap-2.5 text-sm font-medium">
+          <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+          <span>Preparing your Getting Started notes template...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const userDisplayName =
+    user.displayName || user.email?.split('@')[0] || 'Growth Media Member';
+
   return (
     <div className="flex min-h-screen bg-white text-stone-900 dark:bg-[#121417] dark:text-stone-100">
       <Sidebar
         workspaceName={state.workspaceName}
+        userDisplayName={userDisplayName}
+        userEmail={user.email ?? ''}
         pages={state.pages}
         counts={counts}
         activeSurface={state.activeSurface}
@@ -169,6 +234,10 @@ export default function App() {
           setBackupOpen(true);
         }}
         onToggleTheme={toggleTheme}
+        onSignOut={() => {
+          setMobileMenuOpen(false);
+          void signOutUser();
+        }}
         onSelectSurface={(surface) => {
           setActiveSurface(surface);
           setMobileMenuOpen(false);

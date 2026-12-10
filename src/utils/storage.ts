@@ -1,28 +1,30 @@
 import type { WorkspaceState } from '../types/workspace';
 import { addDaysISO, formatLocalDateISO } from './workspace';
 
-export const STORAGE_KEY = 'akib_task_manager_workspace_v1';
+export const STORAGE_KEY = 'growth_media_workspace_v1';
+export const THEME_STORAGE_KEY = 'growth_media_theme_v1';
 
-export function createInitialWorkspaceState(todayISO: string = formatLocalDateISO()): WorkspaceState {
+export function createGettingStartedWorkspaceState(
+  todayISO: string = formatLocalDateISO(),
+): WorkspaceState {
   const now = new Date().toISOString();
   const tomorrowISO = addDaysISO(todayISO, 1);
   const inThreeDaysISO = addDaysISO(todayISO, 3);
-  const nextWeekISO = addDaysISO(todayISO, 7);
   const yesterdayISO = addDaysISO(todayISO, -1);
 
   return {
     version: 1,
-    workspaceName: 'Akib Task Manager',
+    workspaceName: 'Growth Media',
     theme: 'light',
     sidebarOpen: true,
-    activeSurface: { type: 'page', pageId: 'page_roadmap' },
+    activeSurface: { type: 'page', pageId: 'page_getting_started' },
     filterViewMode: 'list',
     pages: [
       {
-        id: 'page_roadmap',
+        id: 'page_getting_started',
         parentId: null,
-        title: 'Product Launch & Q2 Roadmap',
-        icon: '🧭',
+        title: 'Getting Started',
+        icon: '👋',
         cover: 'cobalt',
         isFavorite: true,
         isExpanded: true,
@@ -34,165 +36,87 @@ export function createInitialWorkspaceState(todayISO: string = formatLocalDateIS
         updatedAt: now,
         blocks: [
           {
-            id: 'blk_1',
+            id: 'blk_gs_callout',
             type: 'callout',
             content:
-              'Primary launch milestone is scheduled for this Friday. Keep high-priority deliverables unblocked and update statuses directly in the board or table below.',
+              'Welcome to Growth Media. This default notes template helps you capture quick notes, organize checklists, and track tasks across List, Kanban Board, and Table views.',
           },
           {
-            id: 'blk_2',
+            id: 'blk_gs_heading',
             type: 'heading',
-            content: 'Key Objectives',
+            content: 'Quick Notes & Scratchpad',
           },
           {
-            id: 'blk_3',
+            id: 'blk_gs_text',
             type: 'text',
             content:
-              'Consolidate sprint deliverables, finalize QA checklists, and coordinate stakeholder sign-off across engineering and design.',
+              'Click any line to write notes, summarize meetings, or outline weekly goals. Use the toolbar below to insert headings, checklists, callouts, or dividers anytime.',
           },
           {
-            id: 'blk_4',
+            id: 'blk_gs_check_1',
             type: 'checklist',
-            content: 'Confirm production domain & SSL certificates',
+            content: 'Click the page icon or cover banner to personalize this template',
             checked: true,
           },
           {
-            id: 'blk_5',
+            id: 'blk_gs_check_2',
             type: 'checklist',
-            content: 'Verify export/import backup compatibility across browsers',
+            content: 'Create a nested sub-page from the left sidebar',
             checked: false,
           },
           {
-            id: 'blk_6',
+            id: 'blk_gs_check_3',
+            type: 'checklist',
+            content: 'Try switching your tasks between List, Board, and Table views below',
+            checked: false,
+          },
+          {
+            id: 'blk_gs_divider',
             type: 'divider',
             content: '',
           },
         ],
       },
       {
-        id: 'page_design_system',
-        parentId: 'page_roadmap',
-        title: 'Design System Audit',
-        icon: '📐',
+        id: 'page_quick_notes',
+        parentId: null,
+        title: 'Quick Notes',
+        icon: '📝',
         cover: 'slate',
         isFavorite: false,
         isExpanded: true,
         isTrashed: false,
         trashedAt: null,
-        defaultTaskView: 'board',
+        defaultTaskView: 'list',
         order: 1,
         createdAt: now,
         updatedAt: now,
         blocks: [
           {
-            id: 'blk_ds_1',
+            id: 'blk_qn_heading',
             type: 'heading',
-            content: 'Typography & Contrast Review',
+            content: 'Daily Notes',
           },
           {
-            id: 'blk_ds_2',
+            id: 'blk_qn_text',
             type: 'text',
             content:
-              'Ensure Light and Dark surfaces meet WCAG AA readability, with tabular numbers aligned across all table columns.',
-          },
-        ],
-      },
-      {
-        id: 'page_sprint_notes',
-        parentId: 'page_roadmap',
-        title: 'Release Checklist & Runbook',
-        icon: '📋',
-        cover: 'none',
-        isFavorite: false,
-        isExpanded: true,
-        isTrashed: false,
-        trashedAt: null,
-        defaultTaskView: 'table',
-        order: 2,
-        createdAt: now,
-        updatedAt: now,
-        blocks: [
-          {
-            id: 'blk_rl_1',
-            type: 'callout',
-            content: 'Run typecheck and production build before tagging the release branch.',
-          },
-          {
-            id: 'blk_rl_2',
-            type: 'checklist',
-            content: 'Verify zero console errors in clean browser session',
-            checked: true,
-          },
-        ],
-      },
-      {
-        id: 'page_personal',
-        parentId: null,
-        title: 'Weekly Focus & Deep Work',
-        icon: '⚡',
-        cover: 'sage',
-        isFavorite: true,
-        isExpanded: true,
-        isTrashed: false,
-        trashedAt: null,
-        defaultTaskView: 'list',
-        order: 3,
-        createdAt: now,
-        updatedAt: now,
-        blocks: [
-          {
-            id: 'blk_pw_1',
-            type: 'heading',
-            content: 'Morning Priorities',
-          },
-          {
-            id: 'blk_pw_2',
-            type: 'text',
-            content:
-              'Reserve 9:00–11:30 AM for uninterrupted architecture work before reviewing pull requests and team messages.',
-          },
-        ],
-      },
-      {
-        id: 'page_reading',
-        parentId: null,
-        title: 'Engineering Architecture Notes',
-        icon: '📚',
-        cover: 'amber',
-        isFavorite: false,
-        isExpanded: true,
-        isTrashed: false,
-        trashedAt: null,
-        defaultTaskView: 'table',
-        order: 4,
-        createdAt: now,
-        updatedAt: now,
-        blocks: [
-          {
-            id: 'blk_eng_1',
-            type: 'heading',
-            content: 'Local-First Storage Strategy',
-          },
-          {
-            id: 'blk_eng_2',
-            type: 'text',
-            content:
-              'State is normalized into Pages and Tasks so migrating from localStorage to a remote database later requires swapping only the persistence adapter.',
+              'Jot down fast thoughts, links, and action items here. Everything syncs automatically to your Growth Media account.',
           },
         ],
       },
     ],
     tasks: [
       {
-        id: 'tsk_1',
-        pageId: 'page_roadmap',
-        title: 'Finalize onboarding flow & keyboard shortcut hints',
+        id: 'tsk_gs_1',
+        pageId: 'page_getting_started',
+        title: 'Write your first note or project brief in Getting Started',
         status: 'in_progress',
-        priority: 'urgent',
+        priority: 'high',
         dueDate: todayISO,
-        category: 'Product',
-        tags: ['UX', 'Launch'],
-        notes: 'Double check Cmd/Ctrl+K modal focus trap and Escape dismissal.',
+        category: 'Onboarding',
+        tags: ['Notes', 'Start'],
+        notes: 'Click any document block above to edit text, reorder sections, or add checklists.',
         isTrashed: false,
         trashedAt: null,
         createdAt: now,
@@ -200,15 +124,15 @@ export function createInitialWorkspaceState(todayISO: string = formatLocalDateIS
         order: 0,
       },
       {
-        id: 'tsk_2',
-        pageId: 'page_roadmap',
-        title: 'Publish Vercel deployment guide in README',
-        status: 'review',
-        priority: 'high',
-        dueDate: todayISO,
-        category: 'Docs',
-        tags: ['Deployment', 'Vercel'],
-        notes: 'Include both GitHub integration and Vercel CLI walkthrough.',
+        id: 'tsk_gs_2',
+        pageId: 'page_getting_started',
+        title: 'Organize priorities in the Kanban Board view',
+        status: 'todo',
+        priority: 'medium',
+        dueDate: tomorrowISO,
+        category: 'Workflow',
+        tags: ['Board'],
+        notes: 'Switch to Board view and drag cards between To Do, In Progress, Review, and Done.',
         isTrashed: false,
         trashedAt: null,
         createdAt: now,
@@ -216,15 +140,15 @@ export function createInitialWorkspaceState(todayISO: string = formatLocalDateIS
         order: 1,
       },
       {
-        id: 'tsk_3',
-        pageId: 'page_roadmap',
-        title: 'Verify drag-and-drop column transitions on Kanban board',
-        status: 'todo',
-        priority: 'high',
-        dueDate: tomorrowISO,
-        category: 'Engineering',
-        tags: ['QA', 'Board'],
-        notes: 'Test both pointer drag-and-drop and accessible keyboard status selectors.',
+        id: 'tsk_gs_3',
+        pageId: 'page_getting_started',
+        title: 'Press Cmd/Ctrl + K to test instant workspace search',
+        status: 'review',
+        priority: 'urgent',
+        dueDate: todayISO,
+        category: 'Shortcuts',
+        tags: ['Search'],
+        notes: 'Jump directly to any page or task from anywhere in Growth Media.',
         isTrashed: false,
         trashedAt: null,
         createdAt: now,
@@ -232,15 +156,15 @@ export function createInitialWorkspaceState(todayISO: string = formatLocalDateIS
         order: 2,
       },
       {
-        id: 'tsk_4',
-        pageId: 'page_roadmap',
-        title: 'Review mobile drawer spacing at 390px viewport',
+        id: 'tsk_gs_4',
+        pageId: 'page_getting_started',
+        title: 'Create your Growth Media account',
         status: 'done',
-        priority: 'medium',
+        priority: 'low',
         dueDate: yesterdayISO,
-        category: 'Design',
-        tags: ['Responsive'],
-        notes: 'Confirmed zero horizontal overflow across list, board, and table views.',
+        category: 'Account',
+        tags: ['Setup'],
+        notes: 'Your pages and tasks now persist securely with cloud sync.',
         isTrashed: false,
         trashedAt: null,
         createdAt: now,
@@ -248,88 +172,26 @@ export function createInitialWorkspaceState(todayISO: string = formatLocalDateIS
         order: 3,
       },
       {
-        id: 'tsk_5',
-        pageId: 'page_design_system',
-        title: 'Audit dark mode border contrast on nested panels',
-        status: 'in_progress',
-        priority: 'high',
-        dueDate: tomorrowISO,
-        category: 'Design',
-        tags: ['Dark Mode', 'A11y'],
-        notes: 'Maintain <= 12% surface contrast delta while keeping hairlines crisp.',
+        id: 'tsk_qn_1',
+        pageId: 'page_quick_notes',
+        title: 'Outline next week focus areas',
+        status: 'todo',
+        priority: 'medium',
+        dueDate: inThreeDaysISO,
+        category: 'Planning',
+        tags: ['Weekly'],
+        notes: 'Keep top three priorities visible in Today & Upcoming views.',
         isTrashed: false,
         trashedAt: null,
         createdAt: now,
         updatedAt: now,
         order: 4,
       },
-      {
-        id: 'tsk_6',
-        pageId: 'page_design_system',
-        title: 'Standardize tabular numeral formatting in table cells',
-        status: 'done',
-        priority: 'low',
-        dueDate: yesterdayISO,
-        category: 'Design',
-        tags: ['Typography'],
-        notes: 'Applied JetBrains Mono + tabular-nums to dates and task counters.',
-        isTrashed: false,
-        trashedAt: null,
-        createdAt: now,
-        updatedAt: now,
-        order: 5,
-      },
-      {
-        id: 'tsk_7',
-        pageId: 'page_sprint_notes',
-        title: 'Run production build and verify zero TypeScript errors',
-        status: 'todo',
-        priority: 'urgent',
-        dueDate: todayISO,
-        category: 'Release',
-        tags: ['CI', 'TypeScript'],
-        notes: 'Verify npm run lint and npm run build exit cleanly.',
-        isTrashed: false,
-        trashedAt: null,
-        createdAt: now,
-        updatedAt: now,
-        order: 6,
-      },
-      {
-        id: 'tsk_8',
-        pageId: 'page_personal',
-        title: 'Plan weekly sprint backlog & archive completed items',
-        status: 'todo',
-        priority: 'medium',
-        dueDate: inThreeDaysISO,
-        category: 'Planning',
-        tags: ['Routine'],
-        notes: 'Review upcoming due dates and clear stale draft notes.',
-        isTrashed: false,
-        trashedAt: null,
-        createdAt: now,
-        updatedAt: now,
-        order: 7,
-      },
-      {
-        id: 'tsk_9',
-        pageId: 'page_reading',
-        title: 'Evaluate optional cloud sync adapter interface',
-        status: 'todo',
-        priority: 'low',
-        dueDate: nextWeekISO,
-        category: 'Architecture',
-        tags: ['Storage'],
-        notes: 'Keep localStorage adapter decoupled behind clean serialize/deserialize helpers.',
-        isTrashed: false,
-        trashedAt: null,
-        createdAt: now,
-        updatedAt: now,
-        order: 8,
-      },
     ],
   };
 }
+
+export const createInitialWorkspaceState = createGettingStartedWorkspaceState;
 
 export function isValidWorkspaceState(data: unknown): data is WorkspaceState {
   if (!data || typeof data !== 'object') return false;
@@ -362,18 +224,18 @@ export function isValidWorkspaceState(data: unknown): data is WorkspaceState {
 
 export function loadWorkspaceState(): WorkspaceState {
   if (typeof window === 'undefined') {
-    return createInitialWorkspaceState();
+    return createGettingStartedWorkspaceState();
   }
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createInitialWorkspaceState();
+    if (!raw) return createGettingStartedWorkspaceState();
     const parsed: unknown = JSON.parse(raw);
     if (!isValidWorkspaceState(parsed)) {
-      return createInitialWorkspaceState();
+      return createGettingStartedWorkspaceState();
     }
-    return parsed;
+    return { ...parsed, workspaceName: 'Growth Media' };
   } catch {
-    return createInitialWorkspaceState();
+    return createGettingStartedWorkspaceState();
   }
 }
 
@@ -390,13 +252,15 @@ export function serializeWorkspaceBackup(state: WorkspaceState): string {
   return JSON.stringify(state, null, 2);
 }
 
-export function parseWorkspaceBackup(jsonText: string): { ok: true; state: WorkspaceState } | { ok: false; error: string } {
+export function parseWorkspaceBackup(
+  jsonText: string,
+): { ok: true; state: WorkspaceState } | { ok: false; error: string } {
   try {
     const parsed: unknown = JSON.parse(jsonText);
     if (!isValidWorkspaceState(parsed)) {
-      return { ok: false, error: 'Backup file does not match the Akib Task Manager schema.' };
+      return { ok: false, error: 'Backup file does not match the Growth Media schema.' };
     }
-    return { ok: true, state: parsed };
+    return { ok: true, state: { ...parsed, workspaceName: 'Growth Media' } };
   } catch {
     return { ok: false, error: 'Invalid JSON file. Please select a valid backup JSON.' };
   }

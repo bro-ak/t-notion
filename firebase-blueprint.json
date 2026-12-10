@@ -1,0 +1,258 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Private workspace preferences and initialization state for a Growth Media user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated user ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User display name shown in workspace."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "description": "Preferred UI color theme."
+        },
+        "sidebarOpen": {
+          "type": "boolean",
+          "description": "Desktop sidebar expanded state."
+        },
+        "filterViewMode": {
+          "type": "string",
+          "enum": ["list", "board", "table"],
+          "description": "Active task view mode on workspace filter screens."
+        },
+        "activeSurfaceType": {
+          "type": "string",
+          "enum": ["page", "filter", "trash"],
+          "description": "Current surface type."
+        },
+        "activeSurfaceValue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Active page ID or filter key."
+        },
+        "workspaceInitialized": {
+          "type": "boolean",
+          "description": "Sentinel flag marking one-time Getting Started template seeding."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "theme",
+        "sidebarOpen",
+        "filterViewMode",
+        "activeSurfaceType",
+        "activeSurfaceValue",
+        "workspaceInitialized",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspacePage": {
+      "title": "WorkspacePage",
+      "description": "Hierarchical Notion-style page containing document blocks.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "parentId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "cover": {
+          "type": "string",
+          "enum": ["none", "slate", "cobalt", "sage", "amber", "dusk", "ink"]
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "isExpanded": {
+          "type": "boolean"
+        },
+        "isTrashed": {
+          "type": "boolean"
+        },
+        "trashedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "defaultTaskView": {
+          "type": "string",
+          "enum": ["list", "board", "table"]
+        },
+        "blocks": {
+          "type": "array",
+          "description": "Ordered list of document blocks (max 100)."
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "icon",
+        "cover",
+        "isFavorite",
+        "isExpanded",
+        "isTrashed",
+        "defaultTaskView",
+        "blocks",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WorkspaceTask": {
+      "title": "WorkspaceTask",
+      "description": "Task record linked to a Growth Media page.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["todo", "in_progress", "review", "done"]
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "urgent"]
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "tags": {
+          "type": "array"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "isTrashed": {
+          "type": "boolean"
+        },
+        "trashedAt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "pageId",
+        "title",
+        "status",
+        "priority",
+        "category",
+        "tags",
+        "notes",
+        "isTrashed",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "User workspace preferences and first-login initialization sentinel."
+    },
+    "/users/{userId}/pages/{pageId}": {
+      "schema": { "$ref": "#/entities/WorkspacePage" },
+      "description": "User-owned pages and document blocks."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/WorkspaceTask" },
+      "description": "User-owned tasks scoped to workspace pages."
+    }
+  }
+}

@@ -42,7 +42,7 @@ export function BackupModal({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `akib-task-manager-backup-${formatLocalDateISO()}.json`;
+    link.download = `growth-media-backup-${formatLocalDateISO()}.json`;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -100,11 +100,8 @@ export function BackupModal({
 
         <div className="space-y-4 p-5">
           <p className="text-sm text-stone-600 dark:text-stone-300">
-            All pages, document blocks, and tasks are automatically saved to your browser&apos;s{' '}
-            <code className="rounded bg-stone-100 px-1 py-0.5 font-mono text-xs dark:bg-stone-800">
-              localStorage
-            </code>
-            . Export a JSON snapshot anytime to back up or transfer your workspace.
+            All pages, document blocks, and tasks sync automatically to your Growth Media cloud
+            account. Export a JSON snapshot anytime to back up or transfer your workspace.
           </p>
 
           {feedback && (
@@ -158,10 +155,10 @@ export function BackupModal({
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="text-xs font-semibold text-stone-800 dark:text-stone-200">
-                  Reset demo workspace
+                  Reset to Getting Started template
                 </div>
                 <div className="text-xs text-stone-500 dark:text-stone-400">
-                  Restore initial sample pages and tasks.
+                  Restore the default Growth Media notes template and starter tasks.
                 </div>
               </div>
 
@@ -174,7 +171,7 @@ export function BackupModal({
                       setConfirmReset(false);
                       setFeedback({
                         type: 'success',
-                        message: 'Workspace reset to initial demo data.',
+                        message: 'Workspace reset to the Getting Started notes template.',
                       });
                     }}
                     className="h-8 rounded-md bg-red-600 px-2.5 text-xs font-medium text-white hover:bg-red-700"

@@ -9,6 +9,7 @@ import {
   DatabaseBackup,
   Flame,
   Layers,
+  LogOut,
   Moon,
   MoreHorizontal,
   PanelLeftClose,
@@ -24,6 +25,8 @@ import { buildPageTree, type PageTreeNode } from '../utils/workspace';
 
 interface SidebarProps {
   workspaceName: string;
+  userDisplayName: string;
+  userEmail: string;
   pages: Page[];
   counts: TaskCounts;
   activeSurface: ActiveSurface;
@@ -35,6 +38,7 @@ interface SidebarProps {
   onOpenSearch: () => void;
   onOpenBackup: () => void;
   onToggleTheme: () => void;
+  onSignOut: () => void;
   onSelectSurface: (surface: ActiveSurface) => void;
   onCreatePage: (parentId?: string | null) => void;
   onToggleExpanded: (pageId: string) => void;
@@ -57,6 +61,8 @@ const FILTER_ITEMS: Array<{
 
 export function Sidebar({
   workspaceName,
+  userDisplayName,
+  userEmail,
   pages,
   counts,
   activeSurface,
@@ -68,6 +74,7 @@ export function Sidebar({
   onOpenSearch,
   onOpenBackup,
   onToggleTheme,
+  onSignOut,
   onSelectSurface,
   onCreatePage,
   onToggleExpanded,
@@ -230,7 +237,7 @@ export function Sidebar({
         <div className="flex h-13 items-center justify-between gap-2 border-b border-stone-200/80 px-3 dark:border-stone-800/80">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded bg-stone-900 text-xs font-bold text-white dark:bg-stone-100 dark:text-stone-900">
-              A
+              G
             </div>
             <span className="truncate font-display text-sm font-semibold tracking-tight text-stone-900 dark:text-stone-100">
               {workspaceName}
@@ -419,6 +426,29 @@ export function Sidebar({
                 )}
                 <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
               </span>
+            </button>
+          </div>
+
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-stone-200/80 px-2 pt-2.5 dark:border-stone-800/80">
+            <div className="min-w-0">
+              <div className="truncate text-xs font-medium text-stone-900 dark:text-stone-100">
+                {userDisplayName}
+              </div>
+              {userEmail && (
+                <div className="truncate text-[11px] text-stone-500 dark:text-stone-400">
+                  {userEmail}
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label="Sign out"
+              title="Sign out"
+              className="flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-xs font-medium text-stone-600 transition-colors hover:bg-stone-200/70 hover:text-stone-950 dark:text-stone-400 dark:hover:bg-stone-800 dark:hover:text-stone-100"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign out</span>
             </button>
           </div>
         </div>
